@@ -1,34 +1,60 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Login | To-Do App</title>
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login | To-Do Application</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body class="login-page">
-  <div class="login-container">
-    <h2>Welcome Back</h2>
-    <form id="loginForm">
-      <input type="text" id="username" placeholder="Username" required />
-      <input type="password" id="password" placeholder="Password" required />
-      <button type="submit">Login</button>
-    </form>
-  </div>
 
-  <script>
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const user = document.getElementById('username').value;
-      const pass = document.getElementById('password').value;
-      // Dummy login check
-      if(user && pass) {
-        localStorage.setItem("todoUser", user);
-        window.location.href = "dashboard.html";
-      } else {
-        alert("Please enter valid credentials!");
-      }
-    });
-  </script>
+<body class="login-page">
+
+    <div class="login-container">
+        <h2>Sign In to Continue</h2>
+
+        <form id="userLoginForm">
+            <input
+                type="text"
+                id="userName"
+                placeholder="Enter your username"
+                required
+            >
+
+            <input
+                type="password"
+                id="userPassword"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit">Sign In</button>
+        </form>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("userLoginForm");
+
+        loginForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const enteredUsername = document.getElementById("userName").value;
+            const enteredPassword = document.getElementById("userPassword").value;
+
+            // Basic validation for login inputs
+            if (enteredUsername.trim() !== "" && enteredPassword.trim() !== "") {
+
+                // Store the logged-in username
+                localStorage.setItem("todoUser", enteredUsername);
+
+                // Redirect to the application dashboard
+                window.location.href = "dashboard.html";
+
+            } else {
+                alert("Please provide valid login details.");
+            }
+        });
+    </script>
+
 </body>
 </html>
