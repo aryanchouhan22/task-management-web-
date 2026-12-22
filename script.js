@@ -1,25 +1,27 @@
-// Fetching DOM Elements
-const taskInput = document.getElementById('taskInput');
-const taskDate = document.getElementById('taskDate');
-const markImportant = document.getElementById('markImportant');
-const taskList = document.getElementById('taskList');
-const importantList = document.getElementById('importantList');
-const pendingList = document.getElementById('pendingList');
-const notificationsList = document.getElementById('notificationsList');
-const userDisplay = document.getElementById('userDisplay');
 
-// Calendar setup
-const calendarContainer = document.getElementById('calendarContainer');
+// Selecting Required HTML Elements
+const taskField = document.getElementById('taskInput');
+const dateField = document.getElementById('taskDate');
+const importantCheckbox = document.getElementById('markImportant');
+const allTasksContainer = document.getElementById('taskList');
+const importantTasksContainer = document.getElementById('importantList');
+const pendingTasksContainer = document.getElementById('pendingList');
+const notificationContainer = document.getElementById('notificationsList');
+const loggedInUser = document.getElementById('userDisplay');
 
-// Chart.js setup for progress graph
-const ctx = document.getElementById('progressChart').getContext('2d');
-const progressChart = new Chart(ctx, {
+// Calendar Element
+const calendarElement = document.getElementById('calendarContainer');
+
+// Initialize Chart.js Progress Chart
+const chartContext = document.getElementById('progressChart').getContext('2d');
+
+const weeklyChart = new Chart(chartContext, {
   type: 'bar',
   data: {
     labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     datasets: [{
       label: 'Tasks Completed',
-      data: [0, 0, 0, 0, 0, 0, 0], // Default data
+      data: [0, 0, 0, 0, 0, 0, 0],
       backgroundColor: 'rgba(59, 130, 246, 0.7)',
     }]
   },
@@ -36,163 +38,179 @@ const progressChart = new Chart(ctx, {
   }
 });
 
-// Task Array for managing tasks
-let tasks = [];
+// Array to Store All Tasks
+let taskRecords = [];
 
-// Initial Login User Display
+// Check Login Status and Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
-  const user = localStorage.getItem('todoUser');
-  if (user) {
-    userDisplay.innerText = user;
+  const currentUser = localStorage.getItem('todoUser');
+
+  if (currentUser) {
+    loggedInUser.innerText = currentUser;
   } else {
     window.location.href = 'index.html';
   }
 
-  loadTasks();
-  generateCalendar();
+  retrieveTasks();
+  createCalendar();
 });
 
-// Add Task
+// Function to Create a New Task
 function addTask() {
-  const task = taskInput.value.trim();
-  const date = taskDate.value;
-  const important = markImportant.checked;
+  const taskName = taskField.value.trim();
+  const selectedDate = dateField.value;
+  const isImportant = importantCheckbox.checked;
 
-  if (task && date) {
-    const newTask = {
-      task,
-      date,
-      important,
+  if (taskName && selectedDate) {
+    const taskEntry = {
+      task: taskName,
+      date: selectedDate,
+      important: isImportant,
       completed: false
     };
 
-    tasks.push(newTask);
-    saveTasks();
-    renderTasks();
-    taskInput.value = '';
-    taskDate.value = '';
-    markImportant.checked = false;
+    taskRecords.push(taskEntry);
+
+    storeTasks();
+    displayTasks();
+
+    taskField.value = '';
+    dateField.value = '';
+    importantCheckbox.checked = false;
   }
 }
 
-// Render Tasks
-function renderTasks() {
-  taskList.innerHTML = '';
-  importantList.innerHTML = '';
-  pendingList.innerHTML = '';
+// Function to Display Tasks in Their Respective Sections
+function displayTasks() {
+  allTasksContainer.innerHTML = '';
+  importantTasksContainer.innerHTML = '';
+  pendingTasksContainer.innerHTML = '';
 
-  tasks.forEach((task, index) => {
-    const taskItem = document.createElement('li');
-    taskItem.innerHTML = `
-      ${task.task} - ${task.date}
-      <span class="task-status ${task.completed ? 'tick' : 'cross'}">
-        ${task.completed ? '✓' : '✗'}
+  taskRecords.forEach((entry, position) => {
+    const listElement = document.createElement('li');
+
+    listElement.innerHTML = `
+      ${entry.task} - ${entry.date}
+      <span class="task-status ${entry.completed ? 'tick' : 'cross'}">
+        ${entry.completed ? '✓' : '✗'}
       </span>
-      <button onclick="deleteTask(${index})">Delete</button>
-      <button onclick="toggleTaskStatus(${index})">${task.completed ? 'Undo' : 'Complete'}</button>
-      <button onclick="markImportantTask(${index})">${task.important ? 'Unmark Important' : 'Mark Important'}</button>
+      <button onclick="deleteTask(${position})">Delete</button>
+      <button onclick="toggleTaskStatus(${position})">
+        ${entry.completed ? 'Undo' : 'Complete'}
+      </button>
+      <button onclick="markImportantTask(${position})">
+        ${entry.important ? 'Unmark Important' : 'Mark Important'}
+      </button>
     `;
 
-    if (task.important) {
-      importantList.appendChild(taskItem);
-    } else if (task.completed) {
-      taskItem.classList.add('completed');
-      taskList.appendChild(taskItem);
+    if (entry.important) {
+      importantTasksContainer.appendChild(listElement);
+    } else if (entry.completed) {
+      listElement.classList.add('completed');
+      allTasksContainer.appendChild(listElement);
     } else {
-      pendingList.appendChild(taskItem);
+      pendingTasksContainer.appendChild(listElement);
     }
   });
 
-  updateProgressGraph();
+  refreshProgressChart();
 }
 
-// Toggle Task Status (Complete/Undo)
-function toggleTaskStatus(index) {
-  tasks[index].completed = !tasks[index].completed;
-  saveTasks();
-  renderTasks();
+// Function to Change Task Completion Status
+function toggleTaskStatus(position) {
+  taskRecords[position].completed = !taskRecords[position].completed;
+
+  storeTasks();
+  displayTasks();
 }
 
-// Mark Task as Important
-function markImportantTask(index) {
-  tasks[index].important = !tasks[index].important;
-  saveTasks();
-  renderTasks();
+// Function to Add or Remove Important Status
+function markImportantTask(position) {
+  taskRecords[position].important = !taskRecords[position].important;
+
+  storeTasks();
+  displayTasks();
 }
 
-// Delete Task
-function deleteTask(index) {
-  tasks.splice(index, 1);
-  saveTasks();
-  renderTasks();
+// Function to Remove a Task
+function deleteTask(position) {
+  taskRecords.splice(position, 1);
+
+  storeTasks();
+  displayTasks();
 }
 
-// Save Tasks to Local Storage
-function saveTasks() {
-  localStorage.setItem('tasks', JSON.stringify(tasks));
+// Function to Save Tasks in Browser Storage
+function storeTasks() {
+  localStorage.setItem('tasks', JSON.stringify(taskRecords));
 }
 
-// Load Tasks from Local Storage
-function loadTasks() {
-  const storedTasks = localStorage.getItem('tasks');
-  if (storedTasks) {
-    tasks = JSON.parse(storedTasks);
-    renderTasks();
+// Function to Retrieve Previously Saved Tasks
+function retrieveTasks() {
+  const savedRecords = localStorage.getItem('tasks');
+
+  if (savedRecords) {
+    taskRecords = JSON.parse(savedRecords);
+    displayTasks();
   }
 }
 
-// Generate Calendar (Basic version)
-function generateCalendar() {
-  const currentDate = new Date();
-  const month = currentDate.getMonth();
-  const year = currentDate.getFullYear();
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const daysInMonth = lastDay.getDate();
+// Function to Create the Current Month's Calendar
+function createCalendar() {
+  const today = new Date();
+  const currentMonth = today.getMonth();
+  const currentYear = today.getFullYear();
 
-  calendarContainer.innerHTML = ''; // Clear previous calendar
+  const monthStart = new Date(currentYear, currentMonth, 1);
+  const monthEnd = new Date(currentYear, currentMonth + 1, 0);
+  const totalDays = monthEnd.getDate();
 
-  // Generate calendar days
-  for (let i = 1; i <= daysInMonth; i++) {
-    const dayBox = document.createElement('div');
-    dayBox.innerText = i;
-    dayBox.classList.add('calendar-day');
-    calendarContainer.appendChild(dayBox);
+  calendarElement.innerHTML = '';
+
+  // Add Each Day to the Calendar
+  for (let dayNumber = 1; dayNumber <= totalDays; dayNumber++) {
+    const calendarDay = document.createElement('div');
+
+    calendarDay.innerText = dayNumber;
+    calendarDay.classList.add('calendar-day');
+
+    calendarElement.appendChild(calendarDay);
   }
 }
 
-// Update Weekly Progress Chart
-function updateProgressGraph() {
-  const tasksCompletedPerDay = [0, 0, 0, 0, 0, 0, 0];
+// Function to Refresh Weekly Task Completion Statistics
+function refreshProgressChart() {
+  const completedTasks = [0, 0, 0, 0, 0, 0, 0];
 
-  tasks.forEach(task => {
-    const taskDate = new Date(task.date);
-    const dayOfWeek = taskDate.getDay(); // 0 - Sunday, 6 - Saturday
+  taskRecords.forEach(entry => {
+    const taskDateObject = new Date(entry.date);
+    const weekdayIndex = taskDateObject.getDay();
 
-    if (task.completed) {
-      tasksCompletedPerDay[dayOfWeek]++;
+    if (entry.completed) {
+      completedTasks[weekdayIndex]++;
     }
   });
 
-  // Update chart data
-  progressChart.data.datasets[0].data = tasksCompletedPerDay;
-  progressChart.update();
+  // Refresh Chart with Updated Values
+  weeklyChart.data.datasets[0].data = completedTasks;
+  weeklyChart.update();
 }
 
-// Logout Function
+// Function to Log Out the Current User
 function logout() {
   localStorage.removeItem('todoUser');
   window.location.href = 'index.html';
 }
 
-// Notifications
+// Function to Display Notifications
 function showNotification(message) {
-  const notificationItem = document.createElement('li');
-  notificationItem.innerText = message;
-  notificationsList.appendChild(notificationItem);
+  const notificationElement = document.createElement('li');
+
+  notificationElement.innerText = message;
+  notificationContainer.appendChild(notificationElement);
 }
 
-// Mock notifications
+// Automatically Generate Reminder Notifications
 setInterval(() => {
   showNotification('Reminder: Complete your task!');
-}, 30000); // Show a reminder every 30 seconds (for demo purposes)
+}, 30000);
