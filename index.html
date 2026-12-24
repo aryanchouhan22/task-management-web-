@@ -4,54 +4,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Login | To-Do Application</title>
+    <title>Login Portal | To-Do App</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="login-page">
 
     <div class="login-container">
-        <h2>Sign In to Continue</h2>
+        <h2>Welcome! Please Log In</h2>
 
-        <form id="userLoginForm">
+        <form id="loginForm">
             <input
                 type="text"
-                id="userName"
-                placeholder="Enter your username"
+                id="username"
+                placeholder="Your username"
                 required
             >
 
             <input
                 type="password"
-                id="userPassword"
-                placeholder="Enter your password"
+                id="password"
+                placeholder="Your password"
                 required
             >
 
-            <button type="submit">Sign In</button>
+            <button type="submit">Login</button>
         </form>
     </div>
 
     <script>
-        const loginForm = document.getElementById("userLoginForm");
+        // Select the login form element
+        const form = document.getElementById("loginForm");
 
-        loginForm.addEventListener("submit", function(event) {
-            event.preventDefault();
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
 
-            const enteredUsername = document.getElementById("userName").value;
-            const enteredPassword = document.getElementById("userPassword").value;
+            // Read the values entered by the user
+            const usernameValue = document.getElementById("username").value;
+            const passwordValue = document.getElementById("password").value;
 
-            // Basic validation for login inputs
-            if (enteredUsername.trim() !== "" && enteredPassword.trim() !== "") {
+            // Check whether both fields contain valid input
+            if (usernameValue.trim() !== "" && passwordValue.trim() !== "") {
 
-                // Store the logged-in username
-                localStorage.setItem("todoUser", enteredUsername);
+                // Save the username in browser storage
+                localStorage.setItem("todoUser", usernameValue);
 
-                // Redirect to the application dashboard
+                // Navigate to the dashboard page
                 window.location.href = "dashboard.html";
 
             } else {
-                alert("Please provide valid login details.");
+                alert("Username and password cannot be empty.");
             }
         });
     </script>
