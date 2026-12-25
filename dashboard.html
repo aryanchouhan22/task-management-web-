@@ -1,59 +1,89 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dashboard | To-Do App</title>
-  <link rel="stylesheet" href="style.css"/>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Dashboard | Task Manager</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body class="dashboard">
-  <div class="sidebar">
-    <h3>Reminders</h3>
-    <ul id="notificationsList"></ul>
-  </div>
 
-  <div class="main-content">
-    <header>
-      <h2>Hello, <span id="userDisplay"></span> 👋</h2>
-      <button onclick="logout()">Logout</button>
-    </header>
+    <!-- Notification Sidebar -->
+    <aside class="sidebar">
+        <h3>Task Reminders</h3>
+        <ul id="notificationsList"></ul>
+    </aside>
 
-    <section class="task-entry">
-      <input type="text" id="taskInput" placeholder="New Task..."/>
-      <input type="date" id="taskDate" />
-      <label><input type="checkbox" id="markImportant"/> Important</label>
-      <button onclick="addTask()">Add Task</button>
-    </section>
+    <!-- Dashboard Content -->
+    <main class="main-content">
 
-    <section class="task-sections">
-      <div class="task-column">
-        <h3>All Tasks</h3>
-        <ul id="taskList"></ul>
-      </div>
+        <!-- Header Area -->
+        <header>
+            <h2>Welcome, <span id="userDisplay"></span> 👋</h2>
+            <button onclick="logout()">Sign Out</button>
+        </header>
 
-      <div class="task-column">
-        <h3>Important Tasks</h3>
-        <ul id="importantList"></ul>
-      </div>
+        <!-- Add New Task -->
+        <section class="task-entry">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="Enter a new task..."
+            >
 
-      <div class="task-column">
-        <h3>Pending Tasks</h3>
-        <ul id="pendingList"></ul>
-      </div>
-    </section>
+            <input type="date" id="taskDate">
 
-    <section class="calendar-section">
-      <h3>Calendar View</h3>
-      <div id="calendarContainer"></div>
-    </section>
+            <label>
+                <input type="checkbox" id="markImportant">
+                Mark as Important
+            </label>
 
-    <section class="progress-section">
-      <h3>Weekly Progress</h3>
-      <canvas id="progressChart" width="400" height="200"></canvas>
-    </section>
-  </div>
+            <button onclick="addTask()">Create Task</button>
+        </section>
 
-  <script src="script.js"></script>
+        <!-- Task Management Area -->
+        <section class="task-sections">
+
+            <div class="task-column">
+                <h3>My Tasks</h3>
+                <ul id="taskList"></ul>
+            </div>
+
+            <div class="task-column">
+                <h3>Priority Tasks</h3>
+                <ul id="importantList"></ul>
+            </div>
+
+            <div class="task-column">
+                <h3>Tasks Pending</h3>
+                <ul id="pendingList"></ul>
+            </div>
+
+        </section>
+
+        <!-- Calendar Section -->
+        <section class="calendar-section">
+            <h3>Task Calendar</h3>
+            <div id="calendarContainer"></div>
+        </section>
+
+        <!-- Weekly Performance -->
+        <section class="progress-section">
+            <h3>Weekly Task Statistics</h3>
+            <canvas id="progressChart" width="400" height="200"></canvas>
+        </section>
+
+    </main>
+
+    <!-- JavaScript File -->
+    <script src="script.js"></script>
+
 </body>
 </html>
